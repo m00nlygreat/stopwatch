@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Stopwatch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0d1027">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 0, 128, 0.25), transparent 25%),
+        radial-gradient(circle at 80% 30%, rgba(0, 255, 255, 0.2), transparent 25%),
+        radial-gradient(circle at 50% 80%, rgba(140, 0, 255, 0.25), transparent 30%),
+        linear-gradient(135deg, #060816 0%, #0d1027 50%, #02030a 100%);
+      font-family: 'Orbitron', sans-serif;
+      color: white;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(circle at center, black 40%, transparent 90%);
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.5;
+      animation: float 8s ease-in-out infinite alternate;
+    }
+
+    .orb1 {
+      width: 300px;
+      height: 300px;
+      background: #ff00aa;
+      top: -80px;
+      left: -80px;
+    }
+
+    .orb2 {
+      width: 250px;
+      height: 250px;
+      background: #00e1ff;
+      bottom: -60px;
+      right: -60px;
+      animation-delay: -3s;
+    }
+
+    @keyframes float {
+      from {
+        transform: translateY(0px) translateX(0px) scale(1);
+      }
+      to {
+        transform: translateY(30px) translateX(20px) scale(1.1);
+      }
+    }
+
+    .container {
+      position: relative;
+      width: min(92vw, 680px);
+      padding: 48px;
+      border-radius: 36px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      backdrop-filter: blur(24px);
+      box-shadow:
+        0 0 80px rgba(0,255,255,0.12),
+        0 0 120px rgba(255,0,128,0.08),
+        inset 0 0 40px rgba(255,255,255,0.05);
+      text-align: center;
+    }
+
+    .title {
+      font-size: 1rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      opacity: 0.75;
+      margin-bottom: 28px;
+    }
+
+    .time {
+      font-size: clamp(3rem, 10vw, 6rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      letter-spacing: 0.06em;
+      text-shadow:
+        0 0 10px rgba(255,255,255,0.8),
+        0 0 20px rgba(0,255,255,0.8),
+        0 0 40px rgba(255,0,128,0.6);
+      margin-bottom: 40px;
+      user-select: none;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      position: relative;
+      border: none;
+      padding: 16px 28px;
+      border-radius: 18px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: white;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      min-width: 140px;
+    }
+
+    button::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.25), transparent);
+      opacity: 0.8;
+    }
+
+    button:hover {
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .start {
+      background: linear-gradient(135deg, #00ffa3, #00c8ff);
+      box-shadow: 0 0 30px rgba(0,255,180,0.45);
+    }
+
+    .pause {
+      background: linear-gradient(135deg, #ffb300, #ff5e00);
+      box-shadow: 0 0 30px rgba(255,140,0,0.45);
+    }
+
+    .reset {
+      background: linear-gradient(135deg, #ff007a, #8c00ff);
+      box-shadow: 0 0 30px rgba(255,0,140,0.45);
+    }
+
+    .ring {
+      position: absolute;
+      inset: -2px;
+      border-radius: 38px;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(0,255,255,0.45), rgba(255,0,128,0.45));
+      mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      -webkit-mask-composite: xor;
+      padding: 2px;
+      animation: glow 3s linear infinite;
+    }
+
+    @keyframes glow {
+      0% {
+        filter: hue-rotate(0deg);
+      }
+      100% {
+        filter: hue-rotate(360deg);
+      }
+    }
+
+    .footer {
+      margin-top: 28px;
+      opacity: 0.45;
+      font-size: 0.82rem;
+      letter-spacing: 0.15em;
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <div class="container">
+    <div class="ring"></div>
+
+    <div class="title">NEON STOPWATCH</div>
+
+    <div class="time" id="display">00:00.000</div>
+
+    <div class="controls">
+      <button class="start" id="startBtn">START</button>
+      <button class="pause" id="pauseBtn">PAUSE</button>
+      <button class="reset" id="resetBtn">RESET</button>
+    </div>
+
+    <div class="footer">SINGLE FILE HTML • CYBERPUNK UI</div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let startTime = 0;
+    let elapsed = 0;
+    let animationFrame = null;
+
+    function format(ms) {
+      const minutes = Math.floor(ms / 60000).toString().padStart(2, '0');
+      const seconds = Math.floor((ms % 60000) / 1000).toString().padStart(2, '0');
+      const millis = Math.floor(ms % 1000).toString().padStart(3, '0');
+
+      return `${minutes}:${seconds}.${millis}`;
+    }
+
+    function update() {
+      elapsed = performance.now() - startTime;
+      display.textContent = format(elapsed);
+      animationFrame = requestAnimationFrame(update);
+    }
+
+    startBtn.addEventListener('click', () => {
+      if (animationFrame) return;
+
+      startTime = performance.now() - elapsed;
+      update();
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+    });
+
+    resetBtn.addEventListener('click', () => {
+      cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+      elapsed = 0;
+      display.textContent = '00:00.000';
+    });
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js');
+      });
+    }
+  </script>
+</body>
+</html>
